@@ -170,9 +170,8 @@ def emit_module(data):
                                 for i in reversed(range(bits)))
         e(lhs)
         e(join.join("(%s == %d) ? %s :" % (var, i, val)
-                    # for i, val in enumerate(mux)))
                     for i, val in enumerate(mux)))
-        e(" Z;\n")
+        e(" 1'bX;\n")
     e("\nendmodule\n")
 
 
