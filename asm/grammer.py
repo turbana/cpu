@@ -80,8 +80,8 @@ def _build(typ, **kwargs):
         try:
             return typ(*toks, **kwargs)
         except Exception:
-            msg = "Fatal Exception\n" + traceback.format_exc()
-            raise pp.ParseFatalException(s, l, msg=msg)
+            msg = "Parse Exception\n" + traceback.format_exc()
+            raise pp.ParseException(s, l, msg=msg)
     return _parse_action
 
 
