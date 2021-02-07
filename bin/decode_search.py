@@ -121,9 +121,32 @@ class SearchState(object):
                 print stderr
             raise Exception("received exit %d from espresso" % proc.returncode)
         count_operators = lambda s: s.count("&") + s.count("!") + s.count("|")
-        self._result = dict(l.split(" = ") for l in stdout.replace("\n", "")
-                            .replace("  ", "").split(";") if l)
-        self._score = sum(map(count_operators, self.result.values()))
+        raw_wires = dict(l.split(" = ")
+                         for l in stdout.replace("\n", "").replace("  ", "")
+                         .split(";")
+                         if l)
+        self._result = self._simplify(raw_wires)
+        self._score = sum(count_operators(expr)
+                          for expr in self._result.values())
+
+    def _simplify(self, initial_wires):
+        wires = {}
+        exprs = {}
+        def variable(expr, _var_count=[0]):
+            expr = expr.strip()
+            if expr not in exprs:
+                name = "_%d" % _var_count[0]
+                _var_count[0] += 1
+                exprs[expr] = name
+            return exprs[expr]
+        for main_var, wiring in initial_wires.items():
+            new_wiring = " | ".join(sorted(variable(expr)
+                                           for expr in wiring.split("|")))
+            wires[main_var] = new_wiring
+        flipped = dict((var, expr) for (expr, var) in exprs.items())
+        wires.update(flipped)
+        # return flipped
+        return wires
 
     @property
     def espresso_file(self):
