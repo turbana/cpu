@@ -69,6 +69,9 @@ class Instruction(Token):
 
 class Number(Token):
     def __init__(self, (n, base), bits, signed, name=""):
+        assert type(n) == int, "Number(n) must be an integer"
+        assert type(base) == int, "Number(base) must be an integer"
+        assert type(bits) == int, "Number(bits) must be an integer"
         self.value = n
         self.base = base
         self.bits = bits
@@ -103,6 +106,7 @@ class Number(Token):
 
 class Register(Token):
     def __init__(self, reg, name=""):
+        assert type(reg) == int, "Register(reg) must be an integer"
         self.name = name
         self.value = reg
 
@@ -118,6 +122,7 @@ class Register(Token):
 
 class ControlRegister(Register):
     def __init__(self, reg, name=""):
+        assert type(reg) == int, "ControlRegister(reg) must be an integer"
         self.name = name
         self.value = reg
 
@@ -130,6 +135,7 @@ class ControlRegister(Register):
 
 class Immediate(Token):
     def __init__(self, value, name=""):
+        assert type(value.value) == int, "Immediate(value) must be an integer"
         self.number = value
         self.name = name
         self.value = self.number.value
@@ -146,6 +152,7 @@ class Immediate(Token):
 
 class ImmRegister(Token):
     def __init__(self, value, name="", decode=False):
+        assert not decode or type(value) == int, "ImmRegister(value) must be an integer"
         self.name = name
         if decode:
             self.imm = (value & 1) == 1
@@ -172,6 +179,8 @@ class ImmRegister(Token):
 
 class Condition(Token):
     def __init__(self, value, name):
+        assert value in ("eq", "ne", "gt", "gte", "lt", "lte", "ult", "ulte"), \
+            "Condition(value) must be a validate conditional"
         self.value = value
         self.name = name
 
@@ -280,6 +289,7 @@ class Expression(Token):
             res = op1 >> op2
         elif op == "**":
             res = op1 ** op2
+        assert type(res) == int, "Expression result must be an integer"
         res &= (2 ** self.bits) - 1
         # Number() is unsigned as the result already has the bit pattern we
         # want and is in bounds, so no checking or conversion is neccesary.
