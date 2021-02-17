@@ -56,13 +56,13 @@ class ErrorChecker(object):
         self.imem = set()
         self.dmem = set()
 
-    def after_iload(self, _, xxx_todo_changeme):
-        (addr, words) = xxx_todo_changeme
+    def after_iload(self, _, chunk):
+        (addr, words) = chunk
         for n in range(len(words)):
             self.imem.add(addr + n)
 
-    def after_dload(self, _, xxx_todo_changeme1):
-        (addr, words) = xxx_todo_changeme1
+    def after_dload(self, _, chunk):
+        (addr, words) = chunk
         for n in range(len(words)):
             self.dmem.add(addr + n)
 

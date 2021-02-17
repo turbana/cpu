@@ -354,15 +354,15 @@ class CPU(object):
             self._loaded_segments.add(seg)
 
     @send_listeners
-    def dload(self, xxx_todo_changeme):
-        (addr, words) = xxx_todo_changeme
+    def dload(self, chunk):
+        (addr, words) = chunk
         seg = self.dsegment
         for i, word in enumerate(words):
             self.mem[seg][ADDR_TYPE_D][addr + i] = word
 
     @send_listeners
-    def iload(self, xxx_todo_changeme1):
-        (addr, words) = xxx_todo_changeme1
+    def iload(self, chunk):
+        (addr, words) = chunk
         seg = self.csegment
         for i, word in enumerate(words):
             self.mem[seg][ADDR_TYPE_I][addr + i] = word
@@ -739,8 +739,8 @@ def save_term():
     return fd, oldterm, oldflags
 
 
-def restore_term(xxx_todo_changeme2):
-    (fd, oldterm, oldflags) = xxx_todo_changeme2
+def restore_term(term):
+    (fd, oldterm, oldflags) = term
     termios.tcsetattr(fd, termios.TCSAFLUSH, oldterm)
     fcntl.fcntl(fd, fcntl.F_SETFL, oldflags)
 
