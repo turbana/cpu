@@ -110,7 +110,7 @@ class Debugger(object):
         done = False
         while not done:
             try:
-                cmd = raw_input("> ").lower().split()
+                cmd = input("> ").lower().split()
                 if not cmd:
                     if self.step:
                         done = True
@@ -218,5 +218,5 @@ class Debugger(object):
                 self.cpu.halt = True
                 done = True
                 show("\n")
-            except Exception, e:
+            except Exception as e:
                 show("error:", e, "\n")

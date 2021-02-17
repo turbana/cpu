@@ -2,7 +2,7 @@
 
 import sys
 
-import encoding
+from . import encoding
 
 
 MAGIC_HEADER = 0xDEADF00D
@@ -10,12 +10,12 @@ MAGIC_HEADER = 0xDEADF00D
 
 def main(args):
     if len(args) != 1:
-        print "USAGE: dis file.o"
+        print("USAGE: dis file.o")
         return 2
     out_stream = sys.stdout
     with open(args[0], "rb") as in_stream:
         if MAGIC_HEADER != read(in_stream, 4):
-            print "ERROR: Magic header not found"
+            print("ERROR: Magic header not found")
             return 1
         dchunks = read_chunks(in_stream)
         ichunks = read_chunks(in_stream)

@@ -26,13 +26,13 @@ bit_widths = {
 
 def main(args):
     if len(args) != 2:
-        print "USAGE: %s decode.csv best.log" % sys.argv[0]
+        print("USAGE: %s decode.csv best.log" % sys.argv[0])
         return 2
     csv_filename, log_filename = args
     table = read_csv(csv_filename)
     solution = read_log(log_filename)
     testcase = gen_testcase(table, solution)
-    print json.dumps({"values": testcase}, indent=4)
+    print(json.dumps({"values": testcase}, indent=4))
 
 
 def read_csv(filename):
@@ -74,7 +74,8 @@ def rewrite_muxes(muxes):
 
 
 def bit_width(stem, tests):
-    def match((other, _)):
+    def match(test):
+        (other, _) = test
         return other.startswith(stem) and other[-1] in "0123456789"
     return sum(map(match, tests))
 

@@ -20,15 +20,15 @@ _EXPR_REGEX            = "\?%s" % _BASIC_WIRE_REGEX
 
 def main(args):
     if len(args) != 1:
-        print "USAGE: %s module" % sys.argv[0]
-        print "Generates verilog code for module"
+        print("USAGE: %s module" % sys.argv[0])
+        print("Generates verilog code for module")
         return 2
     module = args[0]
     spec = load_spec(module)
     if not spec:
         error("module %s not found" % module)
     code = gen_code(spec)
-    print code
+    print(code)
 
 
 def error(msg):
@@ -47,13 +47,14 @@ def load_spec(module):
 def gen_code(spec):
     module = spec["module"]
     delay = spec["delay"]
-    all_wires = map(escape, range(1, wire_count(spec) + 1))
-    outputs = map(escape, output_wires(spec))
-    inputs = map(escape, set(all_wires) - set(outputs))
-    registers = map(escape, expand_wires(spec, spec.get("registers", [])))
+    all_wires = [escape(w) for w in range(1, wire_count(spec) + 1)]
+    outputs = [escape(w) for w in output_wires(spec)]
+    inputs = [escape(w) for w in set(all_wires) - set(outputs)]
+    registers = [escape(w)
+                 for w in expand_wires(spec, spec.get("register", []))]
     code = "/* %s */\n`timescale 1 ns / 100 ps\n" % module
     code += "module %s (" % escape(module)
-    code += ",".join(map(escape, range(1, wire_count(spec) + 1)))
+    code += ",".join(all_wires)
     code += ");\n\tinput "
     code += ",".join(inputs)
     code += ";\n\toutput "
@@ -76,7 +77,7 @@ def gen_code(spec):
 
 def escape(x):
     x = str(x)
-    e = "\\" if x and x[0] in "0123456789" and "'" not in x else ""
+    e = "\\" if (x and x[0] in "0123456789" and "'" not in x) else ""
     return e + x
 
 
@@ -154,7 +155,7 @@ def expand(spec, name):
         return [wire_name(spec, name)]
     regex = r"\b%s\b" % name.replace("?", "[0-9]+")
     matches = findall(regex, " ".join(spec["names"]))
-    return map(_wire_name, sorted(matches))
+    return list(map(_wire_name, sorted(matches)))
 
 
 def expand_expr(spec, expr):
@@ -168,10 +169,11 @@ def expand_expr(spec, expr):
             names[name] = var
             expr = expr.replace(name, "{%s}" % var)
             count += 1
-    if not names.keys():
+    keys = list(names.keys())
+    if not keys:
         yield expr
         return
-    expansions = map(_expand, names.keys())
+    expansions = [_expand(k) for k in keys]
     length = len(expansions[0])
     length_check = lambda l: len(l) == length
     if not all(map(length_check, expansions)):

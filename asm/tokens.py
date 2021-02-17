@@ -1,6 +1,6 @@
 import re
 
-import isa
+from . import isa
 
 
 _number_regex = re.compile("^(s|u)[0-9]")
@@ -50,7 +50,7 @@ class Instruction(Token):
         raise AttributeError(msg)
 
     def __str__(self):
-        import encoding # import late to avoid circular imports
+        from . import encoding # import late to avoid circular imports
         code = encoding.encoding(self)
         types = code["types"]
         args = dict((a.name, pretty_print(a, types.get(a.name, "")))
@@ -68,7 +68,8 @@ class Instruction(Token):
 
 
 class Number(Token):
-    def __init__(self, (n, base), bits, signed, name=""):
+    def __init__(self, xxx_todo_changeme, bits, signed, name=""):
+        (n, base) = xxx_todo_changeme
         assert type(n) == int, "Number(n) must be an integer"
         assert type(base) == int, "Number(base) must be an integer"
         assert type(bits) == int, "Number(bits) must be an integer"
@@ -274,7 +275,7 @@ class Expression(Token):
         elif op == "*":
             res = op1 * op2
         elif op == "/":
-            res = op1 / op2
+            res = op1 // op2
         elif op == "%":
             res = op1 % op2
         elif op == "&":

@@ -1,6 +1,6 @@
-import isa
-import tokens
-import grammer
+from . import isa
+from . import tokens
+from . import grammer
 
 
 def encoding(token):

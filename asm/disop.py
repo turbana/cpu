@@ -2,7 +2,7 @@
 
 import sys
 
-import encoding
+from . import encoding
 
 
 def main_old(args):

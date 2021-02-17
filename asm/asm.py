@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 
 import collections
 import os.path
@@ -7,14 +7,16 @@ import copy
 
 import pyparsing
 
-import encoding
-import tokens
-import macros
-import grammer
+from . import encoding
+from . import tokens
+from . import macros
+from . import grammer
 
 
 MAGIC_HEADER = [0xDEAD, 0xF00D]
-CHUNK_SEC, CHUNK_ADDR, CHUNK_TOKS = range(3)
+CHUNK_SEC = 0
+CHUNK_ADDR = 1
+CHUNK_TOKS = 2
 
 
 ### macros
@@ -38,9 +40,9 @@ def parse_macro(macro):
         g = grammer.grammer()
         return g.parseString(macro, parseAll=True)
     except RuntimeError:
-        print macro
-        print "Error while parsing expanded macro .%s; check macro syntax." % (
-            macro.name)
+        print(macro)
+        print("Error while parsing expanded macro .%s; check macro syntax." % (
+            macro.name))
         sys.exit(1)
 
 
@@ -157,7 +159,7 @@ def label_find(labels, label, pos, bits, signed, pc_relative):
         return pos
     if label.value not in labels:
         raise Exception("unknown label %s" % repr(label.value))
-    pos /= 2
+    pos //= 2
     search = labels[label.value]
     if len(search) == 1:
         addr = search[0]
@@ -177,7 +179,7 @@ def label_find(labels, label, pos, bits, signed, pc_relative):
 ### chunks
 
 def merge_chunks(chunks):
-    schunks = sorted(chunks, key=lambda (sec, addr, insts): (sec, addr))
+    schunks = sorted(chunks, key=lambda chunk: chunk[:1])
     prev_chunk = schunks[0]
     for chunk in schunks[1:]:
         merged, new_chunk = chunk_merge(prev_chunk, chunk)
@@ -224,49 +226,53 @@ def chunk_zip(left_chunk, right_chunk):
 
 
 def chunk_size(chunk):
-    return sum(inst.size for inst in chunk[CHUNK_TOKS]) / 2
+    return sum(inst.size for inst in chunk[CHUNK_TOKS]) // 2
 
 
 ### translation
 
 def translate(chunks):
-    for section, addr, insts in chunks:
-        bytes = []
-        map(bytes.extend, map(encoding.encode, insts))
-        yield section, addr, bytes
+    for section, addr, instructions in chunks:
+        data = []
+        for inst in instructions:
+            data.extend(encoding.encode(inst))
+        yield section, addr, data
 
 
 def emit(stream, chunks):
     def emit_word(word):
-        stream.write(chr(word >> 8))
-        stream.write(chr(word & 0x00FF))
+        stream.write(bytes([word >> 8, word & 0x00FF]))
     def emit_chunk(chunk):
-        _, addr, bytes = chunk
+        _, addr, data = chunk
         emit_word(addr)
-        emit_word(len(bytes) / 2)
-        map(stream.write, map(chr, bytes))
-    chunks = [chunk for chunk in chunks if chunk[CHUNK_TOKS]]
-    dchunks = filter(lambda c: c[CHUNK_SEC] == ".data", chunks)
-    ichunks = filter(lambda c: c[CHUNK_SEC] == ".text", chunks)
-    map(emit_word, MAGIC_HEADER)
+        emit_word(len(data) // 2)
+        stream.write(bytes(data))
+    chunks = [c for c in chunks if c[CHUNK_TOKS]]
+    dchunks = [c for c in chunks if c[CHUNK_SEC] == ".data"]
+    ichunks = [c for c in chunks if c[CHUNK_SEC] == ".text"]
+    emit_word(MAGIC_HEADER[0])
+    emit_word(MAGIC_HEADER[1])
     emit_word(len(dchunks))
-    map(emit_chunk, dchunks)
+    for chunk in dchunks:
+        emit_chunk(chunk)
     emit_word(len(ichunks))
-    map(emit_chunk, ichunks)
+    for chunk in ichunks:
+        emit_chunk(chunk)
 
 
 ### main
 
 def main(args):
     if len(args) != 2:
-        print "USAGE: asm source.asm output.o"
+        print("USAGE: asm source.asm output.o")
         return 2
     in_filename  = args[0]
     out_filename = args[1]
     macro_filename = in_filename[:in_filename.rfind(".")] + ".py"
     try:
         if os.path.exists(macro_filename):
-            execfile(macro_filename, {"macro": macros.macro})
+            exec(compile(open(macro_filename).read(), macro_filename, 'exec'),
+                 {"macro": macros.macro})
         g = grammer.grammer()
         tokens = g.parseFile(in_filename, parseAll=True)
         if not tokens:
@@ -280,10 +286,10 @@ def main(args):
         chunks = translate(chunks)
         with open(out_filename, "wb") as stream:
             emit(stream, chunks)
-    except (pyparsing.ParseException, pyparsing.ParseFatalException), err:
-        print err.line
-        print " " * (err.column - 1) + "^"
-        print "%s:%d:%d:%s" % (in_filename, err.lineno, err.column, err.msg)
+    except (pyparsing.ParseException, pyparsing.ParseFatalException) as err:
+        print(err.line)
+        print(" " * (err.column - 1) + "^")
+        print("%s:%d:%d:%s" % (in_filename, err.lineno, err.column, err.msg))
         return 1
 
 

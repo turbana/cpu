@@ -1,4 +1,4 @@
-#!/usr/bin/python
+#!/usr/bin/env python3
 
 import os
 import os.path
@@ -10,13 +10,13 @@ import pyparsing as pp
 MARK = "|@|"
 
 root = os.path.dirname(sys.argv[0])
-ASM = os.path.join(root, "../asm/asm.py")
-SIM = os.path.join(root, "../sim/cpu.py")
+ASM = os.path.join(root, "asm")
+SIM = os.path.join(root, "sim")
 errors = [0]
 
 
 def error(msg):
-    print "error: %s" % msg
+    print("error: %s" % msg)
     errors[0] += 1
 
 
@@ -78,9 +78,10 @@ def create_trace(exe, clocks):
 def do_proc(cmd):
     proc = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT)
-    output, _ = proc.communicate()
+    raw_output, _ = proc.communicate()
+    output = raw_output.decode("utf-8")
     if proc.returncode != 0:
-        print output,
+        print(output, end=' ')
         raise Exception("Return code %d received from '%s'" % (
             proc.returncode, cmd))
     return output
@@ -88,30 +89,30 @@ def do_proc(cmd):
 
 def main(args):
     if len(args) != 2:
-        print "USAGE: %s testfile.asm testfile.o" % sys.argv[0]
+        print("USAGE: %s testfile.asm testfile.o" % sys.argv[0])
         return 2
     asm_filename = args[0]
     exe_filename = args[1]
     if not os.path.exists(asm_filename):
-        print "ERROR: could not open file: " + asm_filename
+        print("ERROR: could not open file: " + asm_filename)
         return 1
     if not os.path.exists(exe_filename):
-        print "ERROR: could not open file: " + exe_filename
+        print("ERROR: could not open file: " + exe_filename)
         return 1
     try:
         checks = parse(open(asm_filename))
         if not checks:
-            print "ERROR: no checks found in " + asm_filename
+            print("ERROR: no checks found in " + asm_filename)
             return 1
-        output = simulate(exe_filename, checks.keys())
+        output = simulate(exe_filename, list(checks.keys()))
         output = parse(output)
         asserts(output, checks)
         if errors[0] != 0:
-            create_trace(exe_filename, checks.keys())
-    except (pp.ParseException, pp.ParseFatalException), err:
-        print err.line
-        print " " * (err.column - 1) + "^"
-        print err
+            create_trace(exe_filename, list(checks.keys()))
+    except (pp.ParseException, pp.ParseFatalException) as err:
+        print(err.line)
+        print(" " * (err.column - 1) + "^")
+        print(err)
         return 1
     return errors[0]
 

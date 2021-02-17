@@ -16,9 +16,10 @@ GAF		= gaf
 IVERILOG	= iverilog
 GTKWAVE		= gtkwave
 GSCHEM		= gschem
-ASM		= asm/asm.py
-SIM		= sim/cpu.py
+ASM		= $(BIN_DIR)/asm
+SIM		= $(BIN_DIR)/sim
 SIM_TEST	= $(BIN_DIR)/simtest.py
+PYTHON          = python3
 
 
 ALL_BIN = test1
@@ -43,7 +44,7 @@ help:
 
 # generate dependencies
 Makefile.deps: $(ALL_SCHEMS) $(BIN_DIR)/make_dependencies.py
-	@python $(BIN_DIR)/make_dependencies.py $(VERILOG_DIR)/*.v $(ALL_SCHEMS) > $@
+	@$(PYTHON) $(BIN_DIR)/make_dependencies.py $(VERILOG_DIR)/*.v $(ALL_SCHEMS) > $@
 -include Makefile.deps
 
 
@@ -75,10 +76,10 @@ simtestall:	$(BUILD_DIR) $(WF_DIR) $(ALL_ASM_TESTS)
 doc:		$(DOC_DIR) $(DOC_DIR)/block_diagram.png $(DOC_DIR)/schematics.pdf
 
 renum:
-	@python $(BIN_DIR)/refdes_renum.py $(ALL_SCHEMS)
+	@$(PYTHON) $(BIN_DIR)/refdes_renum.py $(ALL_SCHEMS)
 
 renumall:
-	@python $(BIN_DIR)/refdes_renum.py --overwrite $(ALL_SCHEMS)
+	@$(PYTHON) $(BIN_DIR)/refdes_renum.py --overwrite $(ALL_SCHEMS)
 
 versions:
 	@echo "gnetlist `$(GNETLIST) --version | head -n1 | cut -f2 -d' '`"
@@ -86,6 +87,7 @@ versions:
 	@echo "gaf      `$(GAF) --version | head -n1 | cut -f2 -d' '`"
 	@echo "gschem   `$(GSCHEM) --version | head -n1 | cut -f2 -d' '`"
 	@echo "gtkwave  `$(GTKWAVE) --version | head -n1 | cut -f3 -d' '`"
+	@echo "python   `$(PYTHON) --version | cut -f2 -d' '`"
 
 clean:
 	@rm -rf -- $(BUILD_DIR)/* Makefile.deps
@@ -97,7 +99,7 @@ wave: $(BUILD_DIR) $(WF_DIR) $(WF_DIR)/$(target).vcd
 	@$(GTKWAVE) $(WF_DIR)/$(target).vcd $(CONFIG_DIR)/gtkwave/$(target).sav
 
 decode:
-	@python $(BIN_DIR)/decode_search.py 1000
+	@$(PYTHON) $(BIN_DIR)/decode_search.py 1000
 
 $(BUILD_DIR):
 	@mkdir $(BUILD_DIR)
@@ -129,23 +131,23 @@ integtestall:
 
 $(BUILD_DIR)/tb_tim.v: $(BUILD_DIR)/$(asm).replay
 	@echo "Gen TB  : $(@F)"
-	@python $(BIN_DIR)/gen_test_bench_integ.py $< > $@
+	@$(PYTHON) $(BIN_DIR)/gen_test_bench_integ.py $< > $@
 
 $(BUILD_DIR)/decode-test-cases.json: $(CONFIG_DIR)/decode.csv $(BUILD_DIR)/decode.log
 	@echo "Gen Test: $(@F)"
-	@python $(BIN_DIR)/gen_decode_test_json.py $^ > $@
+	@$(PYTHON) $(BIN_DIR)/gen_decode_test_json.py $^ > $@
 
 $(BUILD_DIR)/decode_decode.v: $(BUILD_DIR)/decode.log
 	@echo "Gen Veri: $(@F)"
-	@python $(BIN_DIR)/gen_decode_verilog.py $^ > $@
+	@$(PYTHON) $(BIN_DIR)/gen_decode_verilog.py $^ > $@
 
 $(BUILD_DIR)/decode.log: $(CONFIG_DIR)/decode.csv
 	@echo "Decode  : $(@F)"
-	@python $(BIN_DIR)/decode_search.py --quiet 1
+	@$(PYTHON) $(BIN_DIR)/decode_search.py --quiet 1
 
 $(BUILD_DIR)/tim.bin: $(BUILD_DIR)/$(asm).o
 	@echo "Gen Bin : $(asm).o"
-	@python $(BIN_DIR)/to_verilog_dump.py $^ > $@
+	@$(PYTHON) $(BIN_DIR)/to_verilog_dump.py $^ > $@
 
 tim: $(BUILD_DIR) $(WF_DIR) $(BUILD_DIR)/test_tim $(BUILD_DIR)/tim.bin
 	@echo "Run TIM :"
@@ -158,11 +160,11 @@ tim: $(BUILD_DIR) $(WF_DIR) $(BUILD_DIR)/test_tim $(BUILD_DIR)/tim.bin
 
 $(BUILD_DIR)/%.sch: $(SCHEM_DIR)/%.sch
 	@echo "Fix Sch : $(@F)"
-	@python $(BIN_DIR)/fix_schematic.py $< $@
+	@$(PYTHON) $(BIN_DIR)/fix_schematic.py $< $@
 
 $(BUILD_DIR)/74%.v: $(BIN_DIR)/gen_gate.py $(CONFIG_DIR)/74-series-chips.json
 	@echo "Gen Gate: $(@F)"
-	@python $(BIN_DIR)/gen_gate.py $(basename $(@F)) > $@
+	@$(PYTHON) $(BIN_DIR)/gen_gate.py $(basename $(@F)) > $@
 
 $(BUILD_DIR)/%.v: $(VERILOG_DIR)/%.v
 	@echo "Copy    : $(@F)"
@@ -174,11 +176,11 @@ $(BUILD_DIR)/%.v: $(wildcard $(BUILD_DIR)/%.sch)
 		grep -v "is not likely a valid Verilog identifier" | $(FAILON) '.*'
 	@grep unconnected_pin $@ | cut -f2 -d' ' | $(FAILON) '.*'
 	@echo "Fix Net : $(@F)"
-	@python $(BIN_DIR)/fix_netlist.py $@ $^
+	@$(PYTHON) $(BIN_DIR)/fix_netlist.py $@ $^
 
 $(BUILD_DIR)/tb_%.v: $(BUILD_DIR)/%.v $(CONFIG_DIR)/test-cases.json
 	@echo "Build TB: $(@F)"
-	@python $(BIN_DIR)/gen_test_bench.py $< > $@
+	@$(PYTHON) $(BIN_DIR)/gen_test_bench.py $< > $@
 
 $(BUILD_DIR)/test_%: $(BUILD_DIR)/%.v $(BUILD_DIR)/tb_%.v $(BUILD_DIR)/clock.v
 	@echo "Cmpl TB : $(@F)"

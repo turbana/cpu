@@ -24,7 +24,7 @@ IGNORE_CHIPS = ["busripper", "ipad", "opad", "iopad", "gnd"]
 
 def main(args):
     if len(args) == 0:
-        print "USAGE: %s schematics..." % sys.argv[0]
+        print("USAGE: %s schematics..." % sys.argv[0])
         return 2
     config = json.loads(open(TESTS_CONFIG).read())
     deps = collections.defaultdict(set)
@@ -67,7 +67,7 @@ def add_schematics(deps, schems, args, config):
         mod_test = "test_%s" % mod
         mod_v = "%s.v" % mod
         add_deps(deps, mod_test, ["%s.v" % fn for fn in mod_deps])
-        schem_deps = schematics(mod, map(base, args))
+        schem_deps = schematics(mod, [base(f) for f in args])
         if schem_deps:
             add_deps(deps, mod_v, ["%s.sch" % fn for fn in schem_deps])
         else:
@@ -90,7 +90,7 @@ def schematics(key, keys):
 
 
 def expand(deps):
-    for name in deps.keys():
+    for name in list(deps.keys()):
         parts = name.split("_")
         for i in range(len(parts)):
             part = "_".join(parts[:i + 1])

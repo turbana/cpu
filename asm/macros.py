@@ -1,6 +1,6 @@
 import inspect
 
-import tokens
+from . import tokens
 
 
 macros = []
@@ -20,10 +20,10 @@ def macro(arg):
             return res
         macros.append((syntax, macro_wrapper))
     if hasattr(arg, "__call__"):
-        add_macro(arg, arg.func_name, None)
+        add_macro(arg, arg.__name__, None)
         return arg
     def _decorator(func):
-        add_macro(func, func.func_name, arg)
+        add_macro(func, func.__name__, arg)
         return func
     return _decorator
 

@@ -2,9 +2,9 @@ import traceback
 
 import pyparsing as pp
 
-import tokens
-import macros
-import isa
+from . import tokens
+from . import macros
+from . import isa
 
 
 # pyparsing does magic when calling parse actions that I do not want happening.
@@ -71,17 +71,21 @@ num_oct.setParseAction(to_base(8))
 num_dec.setParseAction(to_base(10))
 num_hex.setParseAction(to_base(16))
 num = (num_hex | num_bin | num_oct | num_dec)
+num.setName("num")
 
 
 def _build(typ, **kwargs):
     def _parse_action(s, l, toks):
-        name = toks.keys()[0] if toks.keys() else ""
+        try:
+            name = next(toks.keys())
+        except StopIteration:
+            name = ""
         kwargs["name"] = name
         try:
             return typ(*toks, **kwargs)
         except Exception:
             msg = "Parse Exception\n" + traceback.format_exc()
-            raise pp.ParseException(s, l, msg=msg)
+            raise pp.ParseFatalException(s, l, msg=msg)
     return _parse_action
 
 
@@ -96,7 +100,7 @@ nl = pp.Suppress(pp.LineEnd())
 
 _lname = pp.Word(pp.alphanums + "_@")
 label_name = (pp.Word(pp.nums) + pp.Word("fb", exact=1)) | _lname
-label_name.setName("label")
+label_name.setName("label_name")
 
 expr_num = num.copy().addParseAction(lambda s, l, t: t[0][0])
 operand = expr_num | label_name
@@ -127,17 +131,20 @@ def number(bits, signed):
         tokens.Number, bits=bits, signed=signed))
     e = expr.copy().addParseAction(_build(
         tokens.Expression, bits=bits, signed=signed))
-    return n ^ label_name ^ e
+    g = n ^ label_name ^ e
+    g.setName("%s%d" % ("s" if signed else "u", bits))
+    return g
 
 
 def _check_range(s, l, t):
     obj = t[0].value if isinstance(t[0], tokens.Expression) else t[0]
-    if obj is None or obj.value < -8 or obj.value > 8 or obj.value == 0:
+    if obj is None or isinstance(obj, tokens.Label) or obj.value < -8 or obj.value > 8 or obj.value == 0:
         raise pp.ParseException(s, l, "Invalid value for spec immediate")
     return tokens.Immediate(obj)
 
 
 spec_imm = number(5, True).addParseAction(_check_range)
+spec_imm.setName("spec_imm")
 
 
 #
@@ -206,10 +213,10 @@ iden = label_name.copy() # used in macros
 def parse_ast(syntax):
     try:
         return instruction.parseString(syntax, parseAll=True)
-    except (pp.ParseException, pp.ParseFatalException), err:
-        print err.line
-        print " " * (err.column - 1) + "^"
-        print err
+    except (pp.ParseException, pp.ParseFatalException) as err:
+        print(err.line)
+        print(" " * (err.column - 1) + "^")
+        print(err)
         raise err
 
 

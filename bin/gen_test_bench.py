@@ -28,7 +28,7 @@ class FatalTestException(Exception):
 
 def main(args):
     if len(args) != 1:
-        print "USAGE: %s module.v" % sys.argv[0]
+        print("USAGE: %s module.v" % sys.argv[0])
         return 2
     module, wires = parse_module(args[0])
     stream = sys.stdout
@@ -39,7 +39,7 @@ def main(args):
         emit_header(stream, module, wires, config)
         emit_tests(stream, tests, CLOCK_TIME)
         emit_footer(stream, module, wires)
-    except FatalTestException, e:
+    except FatalTestException as e:
         sys.stderr.write(str(e))
         return 1
 
@@ -127,7 +127,7 @@ def emit_header(stream, module, wires, config):
             continue
         e("  _%s_wr = 0;\n" % (name))
     if SHOW_WAVEFORM:
-        vars = wires.keys()
+        vars = list(wires.keys())
         maxlen = max([max(wires[name]["width"], len(name)) for name in vars])
         fmt = "%%%ds" % maxlen
         bfmt = "%%%db" % maxlen
@@ -170,7 +170,7 @@ def emit_test(stream, clock, test, count=[0]):
     e("  _TB_TEST_ID = %d;\n" % test_id)
     e("  _TB_TEST_FAILED = 0;\n")
     # setup inputs
-    for item in sorted(test["inputs"]):
+    for item in sorted(test["inputs"], key=lambda i: i["name"]):
         name = item["name"]
         if item["inout"]:
             name = "_" + item["name"]
@@ -198,7 +198,7 @@ def emit_test(stream, clock, test, count=[0]):
     e("  if (_TB_TEST_FAILED)\n")
     e("  begin\n")
     e("    _TB_ERRORS = _TB_ERRORS + 1;\n")
-    for item in sorted(test["inputs"]):
+    for item in sorted(test["inputs"], key=lambda i: i["name"]):
         e('    $display("%16s=%36s");\n' % (
             item["name"], binary_value(item["value"], item["width"])))
     e("  end\n\n")
@@ -353,7 +353,7 @@ def generate_test(config, wires, env, _count=0):
     for name in config.get("inputs", {}).keys():
         width = config["inputs"][name]["width"]
         alias = config["inputs"][name].get("alias", None)
-        weights = config["inputs"][name].get("weights", {}).items()
+        weights = list(config["inputs"][name].get("weights", {}).items())
         value = randbits(width, weights)
         inout = name in inouts
         test["inputs"].append({
@@ -413,13 +413,13 @@ def eval_formula(formula, env, name, mod_name, width=None):
         return eval(name, env)
     try:
         expr = "%s = %s" % (name, formula)
-        exec expr in env
+        exec(expr, env)
         # if we have an actual value constrain it to it's width
         val = value()
         if val is not DONTCARE and val is not HIGHZ and width is not None:
             expr = "%s = (%s) & %d" % (name, val, (2**width) - 1)
-            exec expr in env
-    except Exception, e:
+            exec(expr, env)
+    except Exception as e:
         message = "Error evaluating formula for %s: %s = %s\n" % (
             mod_name, name, formula)
         message += str(e) + "\n"

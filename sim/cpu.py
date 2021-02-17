@@ -13,8 +13,8 @@ import time
 
 import asm.encoding
 import asm.tokens
-import debugger
-import listeners
+from . import debugger
+from . import listeners
 
 
 MAGIC_HEADER = 0xDEADF00D
@@ -104,7 +104,7 @@ operations = collections.defaultdict(list)
 
 
 def op(func):
-    name = func.func_name
+    name = func.__name__
     if name.endswith("_"):
         name = name[:-1]
     name = name.replace("_", ".")
@@ -354,13 +354,15 @@ class CPU(object):
             self._loaded_segments.add(seg)
 
     @send_listeners
-    def dload(self, (addr, words)):
+    def dload(self, xxx_todo_changeme):
+        (addr, words) = xxx_todo_changeme
         seg = self.dsegment
         for i, word in enumerate(words):
             self.mem[seg][ADDR_TYPE_D][addr + i] = word
 
     @send_listeners
-    def iload(self, (addr, words)):
+    def iload(self, xxx_todo_changeme1):
+        (addr, words) = xxx_todo_changeme1
         seg = self.csegment
         for i, word in enumerate(words):
             self.mem[seg][ADDR_TYPE_I][addr + i] = word
@@ -544,11 +546,11 @@ class CPU(object):
 
 
 def dump_short(cpu):
-    for r in xrange(1, 10):
+    for r in range(1, 10):
         v = cpu.reg[r]
         name = ("$%d" % r) if r < 8 else ("$cr%d" % (r - 8))
         # print to stdout for runtest.sh
-        print "%s 0x%04X" % (name, v)
+        print("%s 0x%04X" % (name, v))
 
 
 #
@@ -737,7 +739,8 @@ def save_term():
     return fd, oldterm, oldflags
 
 
-def restore_term((fd, oldterm, oldflags)):
+def restore_term(xxx_todo_changeme2):
+    (fd, oldterm, oldflags) = xxx_todo_changeme2
     termios.tcsetattr(fd, termios.TCSAFLUSH, oldterm)
     fcntl.fcntl(fd, fcntl.F_SETFL, oldflags)
 
@@ -748,11 +751,11 @@ def restore_term((fd, oldterm, oldflags)):
 
 
 def parse_file(stream):
-    def read(stream, bytes):
+    def read(stream, count):
         value = 0
-        for byte in stream.read(bytes):
+        for byte in stream.read(count):
             value <<= 8
-            value |= ord(byte)
+            value |= byte
         return value
     def read_chunks(stream):
         chunk_count = read(stream, 2)
@@ -878,8 +881,10 @@ def main(args):
     if opts.exe:
         chunks = parse_file(opts.exe)
         cpu.reset()
-        map(cpu.dload, chunks[0])
-        map(cpu.iload, chunks[1])
+        for c in chunks[0]:
+            cpu.dload(c)
+        for c in chunks[1]:
+            cpu.iload(c)
 
     if opts.keyboard:
         term = save_term()

@@ -137,7 +137,7 @@ def _parse(stream):
     objects = []
     try:
         while True:
-            line = stream.next()
+            line = next(stream)
             parts = line.split()
             if parts[0] == ATTRIBUTES_START:
                 objects[-1]["attributes"] = _parse(stream)
@@ -148,12 +148,12 @@ def _parse(stream):
                 if object["type"] == "text":
                     text = ""
                     for _ in range(object["num_lines"]):
-                        text += stream.next()
+                        text += next(stream)
                     object["text"] = text[:-1]
                 objects.append(object)
     except StopIteration:
         pass
-    return map(SchematicObject, objects)
+    return [SchematicObject(o) for o in objects]
 
 
 def _parse_line(parts):
@@ -176,19 +176,19 @@ def _parse_line(parts):
 
 def main(args):
     if len(args) < 3:
-        print "USAGE: %s schematic.sch attr term=value [term2=value2]" % (
-            sys.argv[0])
-        print "Search through schematic.sch for all objects matching the",
-        print "terms and print attr"
+        print("USAGE: %s schematic.sch attr term=value [term2=value2]" % (
+            sys.argv[0]))
+        print("Search through schematic.sch for all objects matching the", end=' ')
+        print("terms and print attr")
         return 2
     schem = Schematic(open(args[0]))
     attr = args[1]
     terms = dict(term.split("=", 1) for term in args[2:])
     for obj in schem.findall(**terms):
         if attr.startswith("."):
-            print getattr(obj, attr[1:])
+            print(getattr(obj, attr[1:]))
         else:
-            print obj.get(attr)
+            print(obj.get(attr))
 
 
 if __name__ == "__main__":

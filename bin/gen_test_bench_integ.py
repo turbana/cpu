@@ -24,7 +24,7 @@ WIRES = (19, 16, 15, 12, 9, 6, 5, 2)
 
 def main(args):
     if len(args) != 1:
-        print "USAGE: %s replay.file" % sys.argv[0]
+        print("USAGE: %s replay.file" % sys.argv[0])
         return 2
     replay = open(args[0])
     checks = simtest.parse(replay)

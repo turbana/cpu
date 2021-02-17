@@ -2,7 +2,7 @@ import argparse
 import copy
 import csv
 import sys
-import StringIO
+import io
 import subprocess
 import math
 import random
@@ -66,10 +66,10 @@ def load_config(filename):
     # load required outputs from csv file
     table = []
     reader = csv.reader(open(filename))
-    header = reader.next()
+    header = next(reader)
     for row in reader:
         table.append(dict((header[i], parse_value(row[i]))
-                          for i in xrange(len(row))))
+                          for i in range(len(row))))
     return table
 
 
@@ -113,12 +113,16 @@ class SearchState(object):
         efile = self.espresso_file
         proc = subprocess.Popen(ESPRESSO, stdin=subprocess.PIPE,
                                 stdout=subprocess.PIPE)
-        stdout, stderr = proc.communicate(efile.getvalue())
+        stdout, stderr = proc.communicate(bytes(efile.getvalue(), "utf-8"))
+        if stdout is not None:
+            stdout = stdout.decode("utf-8")
+        if stderr is not None:
+            stderr = stderr.decode("utf-8")
         if proc.returncode:
             if stdout is not None:
-                print stdout
+                print(stdout)
             if stderr is not None:
-                print stderr
+                print(stderr)
             raise Exception("received exit %d from espresso" % proc.returncode)
         count_operators = lambda s: s.count("&") + s.count("!") + s.count("|")
         raw_wires = dict(l.split(" = ")
@@ -151,7 +155,7 @@ class SearchState(object):
     @property
     def espresso_file(self):
         # create file-object containing table in espresso format
-        file = StringIO.StringIO()
+        file = io.StringIO()
         table = self.truth_table
         file.write(".i\t%d\n" % len(table["inputs"]))
         file.write(".o\t%d\n" % len(table["outputs"]))
@@ -174,14 +178,14 @@ class SearchState(object):
     @property
     def truth_table(self):
         table = {
-            "inputs": ["I[%d]" % (15 - i) for i in xrange(ENCODING_BITS)],
+            "inputs": ["I[%d]" % (15 - i) for i in range(ENCODING_BITS)],
             "outputs": [key for key in self.config[0]
                         if key != "Inst" and key not in self.muxes],
             "data": []
         }
         # fill outputs with muxes
         for mux, choices in self.muxes.items():
-            for b in xrange(int(math.log(len(choices), 2))):
+            for b in range(int(math.log(len(choices), 2))):
                 table["outputs"].append("m_%s_%d" % (mux, b))
         table["outputs"].sort()
         # populate data
@@ -207,9 +211,10 @@ class SearchState(object):
 
     def neighbor(self):
         muxes = copy.deepcopy(self.muxes)
-        mux = muxes[random.choice(muxes.keys())]
+        keys = list(muxes.keys())
+        mux = [None]
         while len(mux) == 1:
-            mux = muxes[random.choice(muxes.keys())]
+            mux = muxes[random.choice(keys)]
         i = random.randint(0, len(mux) - 1)
         j = i
         while j == i:
@@ -219,8 +224,7 @@ class SearchState(object):
 
     def dump(self, stream):
         clean = lambda val: "X" if val is None else val
-        enc_keys = self.encoding.keys()
-        enc_keys.sort(key=self.encoding.get)
+        enc_keys = sorted(self.encoding.keys(), key=self.encoding.get)
         for key in enc_keys:
             stream.write("%-8s = %s\n" % (
                 key, "".join(map(str, self.encoding[key]))))
@@ -269,7 +273,7 @@ class MetaState(object):
 
     def solve(self):
         # XXX
-        print "solve", self.options, "     ",
+        print("solve", self.options, "     ", end=' ')
         sys.stdout.flush()
         randstate = random.getstate()
         random.seed(self.seed)
@@ -280,7 +284,7 @@ class MetaState(object):
 
     def neighbor(self):
         options = dict(self.options)
-        key = random.choice(MetaState.RANGES.keys())
+        key = random.choice(list(MetaState.RANGES.keys()))
         is_num = isinstance(MetaState.RANGES[key][0], int)
         rand = random.randint if is_num else random.uniform
         options[key] = rand(*MetaState.RANGES[key])
@@ -315,8 +319,8 @@ def meta_anneal(config, seed):
     }
     initial = MetaState(config, seed, initial_options)
     solution = sim_anneal(initial, meta_options, emit)
-    print
-    print solution.options
+    print()
+    print(solution.options)
 
 
 def sim_anneal(state, options, emit=None, emit_mod=1):

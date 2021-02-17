@@ -56,11 +56,13 @@ class ErrorChecker(object):
         self.imem = set()
         self.dmem = set()
 
-    def after_iload(self, _, (addr, words)):
+    def after_iload(self, _, xxx_todo_changeme):
+        (addr, words) = xxx_todo_changeme
         for n in range(len(words)):
             self.imem.add(addr + n)
 
-    def after_dload(self, _, (addr, words)):
+    def after_dload(self, _, xxx_todo_changeme1):
+        (addr, words) = xxx_todo_changeme1
         for n in range(len(words)):
             self.dmem.add(addr + n)
 
@@ -105,7 +107,7 @@ class TestOutput(object):
             cpu_clock % self.clock_rate) == 0
         clock_rate_first = cpu_clock == 0 and self.clock_rate == 1
         if clock_match or clock_rate or clock_rate_first:
-            print "%d (%s)" % (cpu_clock, registers(self.cpu, 1, 11))
+            print("%d (%s)" % (cpu_clock, registers(self.cpu, 1, 11)))
 
 
 class ReplayGenerator(object):

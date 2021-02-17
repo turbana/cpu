@@ -10,7 +10,7 @@ TIM_HEADER = 0xDEADF00D
 
 def main(args):
     if len(args) != 1:
-        print "USAGE: %d compiled.o" % sys.argv[0]
+        print("USAGE: %d compiled.o" % sys.argv[0])
         return 2
     ofile = open(args[0], "rb")
     header = read(ofile, 4)
@@ -34,11 +34,11 @@ def translate(stream, out, offset):
             out.write("%04X\n" % word)
 
 
-def read(stream, bytes):
+def read(stream, count):
     value = 0
-    for byte in stream.read(bytes):
+    for byte in stream.read(count):
         value <<= 8
-        value |= ord(byte)
+        value |= byte
     return value
 
 

@@ -33,8 +33,8 @@ TITLE_BAR = {
 
 def main(args):
     if len(args) != 2:
-        print "USAGE: %s module.sch output.sch" % sys.argv[0]
-        print "Updates schemtic wires from X0 to X[0] to facilitate netlisting"
+        print("USAGE: %s module.sch output.sch" % sys.argv[0])
+        print("Updates schemtic wires from X0 to X[0] to facilitate netlisting")
         return 2
     filename = args[0]
     schem = schematic.Schematic(open(filename))
@@ -126,6 +126,7 @@ def git_info(filename):
         sys.exit(1)
     if not stdout:
         return "unknown", "unknown"
+    stdout = stdout.decode("utf-8")
     author = re.search("Author: *([A-Za-z ]+) <", stdout).groups()[0]
     date = re.search("Date: *([^ ].*)", stdout).groups()[0]
     date = date[:-6] # strip timezone
@@ -148,7 +149,7 @@ def add_text(schem, name, value, hidden=False):
 
 
 def title_block_position(schem):
-    title = schem.findall(type="component", basename="title-*").next()
+    title = next(schem.findall(type="component", basename="title-*"))
     return title["x"], title["y"]
 
 
