@@ -68,8 +68,8 @@ class Instruction(Token):
 
 
 class Number(Token):
-    def __init__(self, xxx_todo_changeme, bits, signed, name=""):
-        (n, base) = xxx_todo_changeme
+    def __init__(self, value_base_tuple, bits, signed, name=""):
+        (n, base) = value_base_tuple
         assert type(n) == int, "Number(n) must be an integer"
         assert type(base) == int, "Number(base) must be an integer"
         assert type(bits) == int, "Number(bits) must be an integer"

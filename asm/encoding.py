@@ -80,14 +80,16 @@ def decode(opcode, _cache={}):
         elif type == "ireg":
             arg = tokens.ImmRegister(value, aname, decode=True)
         elif type == "spec_imm":
-            n = tokens.Number((isa.immediates_rev[value], 10), 5, True)
+            val = isa.immediates_rev[value]
+            n = tokens.Number((val, 10), bits=5, signed=True)
             arg = tokens.Immediate(n, aname)
         elif type.startswith("s"):
-            n = int(type[1:])
-            arg = tokens.Number((twoc(value, n), 10), n, True, aname)
+            bits = int(type[1:])
+            val = twoc(value, bits)
+            arg = tokens.Number((val, 10), bits, signed=True, name=aname)
         elif type.startswith("u"):
-            n = int(type[1:])
-            arg = tokens.Number((value, 10), n, False, aname)
+            bits = int(type[1:])
+            arg = tokens.Number((value, 10), bits, signed=False, name=aname)
         else:
             raise ValueError("Unknown opcode argument type: " + type)
         arg.type = type
