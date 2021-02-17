@@ -51,7 +51,7 @@ def gen_code(spec):
     outputs = [escape(w) for w in output_wires(spec)]
     inputs = [escape(w) for w in set(all_wires) - set(outputs)]
     registers = [escape(w)
-                 for w in expand_wires(spec, spec.get("register", []))]
+                 for w in expand_wires(spec, spec.get("registers", []))]
     code = "/* %s */\n`timescale 1 ns / 100 ps\n" % module
     code += "module %s (" % escape(module)
     code += ",".join(all_wires)

@@ -97,8 +97,8 @@ def lookup_name(name):
 
 
 def lookup_wires(data):
-    all_names = set(data["wires"].keys() + data["muxes"].keys() +
-                    ALIASES.keys())
+    all_names = set(data["wires"].keys()) | set(data["muxes"].keys()) | \
+        set(ALIASES.keys())
     names = set(map(wire_name, all_names))
     _size = lambda n: wire_size(n, all_names)
     return sorted(zip(names, map(_size, names)))
