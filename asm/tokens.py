@@ -78,7 +78,7 @@ class Number(Token):
         self.bits = bits
         self.signed = signed
         self.name = name
-        self.size = bits / 8
+        self.size = bits // 8
         self.size += 1 if bits % 8 else 0
 
         # check for valid value
@@ -236,7 +236,7 @@ class Expression(Token):
         self.args = args
         self.name = kwargs["name"]
         self.bits = kwargs["bits"]
-        self.size = self.bits / 8
+        self.size = self.bits // 8
         self.size += 1 if self.bits % 8 else 0
         self.signed = kwargs["signed"]
         self._value = None

@@ -94,7 +94,7 @@ def simple_muxes(config):
         bits = int(math.ceil(math.log(len(choices), 2)))
         choices += [None] * (2**bits - len(choices))
         nones = choices.count(None)
-        if nones == len(choices) / 2:
+        if nones == len(choices) // 2:
             for _ in range(nones):
                 choices.remove(None)
         muxes[key] = choices
