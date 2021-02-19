@@ -23,11 +23,11 @@ def main(args):
     show_chunks(ichunks, out_stream, decode=True)
 
 
-def read(stream, bytes):
+def read(stream, count):
     value = 0
-    for byte in stream.read(bytes):
+    for byte in stream.read(count):
         value <<= 8
-        value |= ord(byte)
+        value |= byte
     return value
 
 
