@@ -27,7 +27,7 @@ def main(args):
         print("USAGE: %s replay.file" % sys.argv[0])
         return 2
     replay = open(args[0])
-    checks = simtest.parse(replay)
+    checks, _ = simtest.parse(replay)
     emit_test_bench(sys.stdout, checks)
 
 

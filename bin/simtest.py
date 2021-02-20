@@ -8,6 +8,7 @@ import sys
 import pyparsing as pp
 
 MARK = "|@|"
+MARK_ARGS = ";;;@;;;"
 
 root = os.path.dirname(sys.argv[0])
 ASM = os.path.join(root, "asm")
@@ -38,17 +39,37 @@ def grammer():
 def parse(stream):
     g = grammer()
     results = {}
+    sim_args = ""
+    first_line = True
     for line in stream:
+        if first_line and MARK_ARGS in line:
+            colon = line.find(":") + 1
+            sim_args = line[colon:]
+        first_line = False
         if MARK in line:
             subline = line[line.find(MARK) + len(MARK):]
             res = g.parseString(subline)
             results[res[0]] = res
-    return results
+    return results, sim_args
 
 
-def simulate(exe, clocks):
-    fmt = "%s %s --no-debugger --test-clock %s --stop-clock %d"
-    cmd = fmt % (SIM, exe, " ".join(map(str, clocks)), max(clocks))
+def build_command(exe, clocks, args):
+    return """
+    {sim} {exe} --no-debugger
+    --test-clock {clocks}
+    --stop-clock {stop}
+    {args}
+    """.format(
+        sim=SIM,
+        exe=exe,
+        clocks=" ".join(map(str, clocks)),
+        stop=max(clocks),
+        args=args
+    ).replace("\n", "").strip()
+
+
+def simulate(exe, clocks, sim_args):
+    cmd = build_command(exe, clocks, sim_args)
     output = do_proc(cmd)
     for line in output.split("\n"):
         if not line.strip():
@@ -68,10 +89,10 @@ def asserts(output, checks):
             error("clock %s not found in output" % clock)
 
 
-def create_trace(exe, clocks):
+def create_trace(exe, clocks, sim_args):
     trace = exe.replace(".o", ".trace.log")
-    cmd = "%s %s --no-debugger --stop-clock %d --trace %s" % (
-        SIM, exe, max(clocks), trace)
+    sim_args += " --trace " + trace
+    cmd = build_command(exe, clocks, sim_args)
     do_proc(cmd)
 
 
@@ -100,15 +121,15 @@ def main(args):
         print("ERROR: could not open file: " + exe_filename)
         return 1
     try:
-        checks = parse(open(asm_filename))
+        checks, sim_args = parse(open(asm_filename))
         if not checks:
             print("ERROR: no checks found in " + asm_filename)
             return 1
-        output = simulate(exe_filename, list(checks.keys()))
-        output = parse(output)
+        output = simulate(exe_filename, list(checks.keys()), sim_args)
+        output, _ = parse(output)
         asserts(output, checks)
         if errors[0] != 0:
-            create_trace(exe_filename, list(checks.keys()))
+            create_trace(exe_filename, list(checks.keys()), sim_args)
     except (pp.ParseException, pp.ParseFatalException) as err:
         print(err.line)
         print(" " * (err.column - 1) + "^")
