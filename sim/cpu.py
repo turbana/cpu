@@ -377,19 +377,27 @@ class CPU(object):
     def reset(self):
         self.reg[R_PC] = 0
         self.reg[R_FLAGS] = 0
+        self._cycle_bubble = None
 
     @send_listeners
     def cycle(self):
+        self.clock += 1
         self.tick()
+        tok = None
         if (self.reg[R_FLAGS] & FLAGS_IE) and self.pic.int:
             self.do_interrupt()
-        if self.stalls:
+        elif self.stalls:
             self.stalls -= 1
-            tok = None
-        else:
-            opcode = self.fetch()
-            tok = asm.encoding.decode(opcode)
-        self.update_clock(tok)
+        elif not self.halt:
+            if self._cycle_bubble:
+                tok = self._cycle_bubble
+                self._cycle_bubble = None
+            else:
+                opcode = self.fetch()
+                tok = asm.encoding.decode(opcode)
+                if self.should_bubble(tok):
+                    self._cycle_bubble = tok
+                    tok = None
         if tok is not None:
             self.execute(tok)
 
@@ -409,17 +417,16 @@ class CPU(object):
     def stall(self, count=1):
         self.stalls += count
 
-    def update_clock(self, token):
-        self.clock += 1
+    def should_bubble(self, token):
         if not self.real_clock or token is None:
             return
         # stall this instruction on register read after memory fetch
         tgt = getattr(token, "tgt", None)
         read_args = [str(arg) for arg in token.args if not arg == tgt]
-        if self.mem_write_reg in read_args:
-            self.clock += 1
+        bubble = self.mem_write_reg in read_args
         reg = str(tgt) if token.name in ("ldw", "ldiw") else None
         self.mem_write_reg = reg
+        return bubble
 
     @send_listeners
     def do_interrupt(self):
