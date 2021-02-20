@@ -438,11 +438,19 @@ class CPU(object):
     def fetch(self):
         pc = self.reg[R_PC]
         self.reg[R_PC] = (pc + 1) & 0xFFFF
-        self._check_addr(pc)
         # read from code segment when in user mode, supervisor mode is always
         # segment 0
-        seg = self.csegment if (self.reg[R_FLAGS] & FLAGS_M) else 0
-        return self.mem[seg][ADDR_TYPE_I][pc]
+        user_mode = self.reg[R_FLAGS] & FLAGS_M
+        if user_mode:
+            inst = self.iget(pc)
+        else:
+            # pretend our code segment is 0
+            flags = self.reg[R_FLAGS]
+            self.reg[R_FLAGS] &= ~FLAGS_CSEG
+            inst = self.iget(pc)
+            # restore old code segment
+            self.reg[R_FLAGS] = flags
+        return inst
 
     @send_listeners
     def iget(self, addr):
