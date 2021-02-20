@@ -43,8 +43,9 @@ ALL_TESTS = $(ALL_BIN_TESTS) $(ALL_ASM_TESTS) $(ALL_SCHEM_TESTS) integtestall
 help:
 
 # generate dependencies
-Makefile.deps: $(ALL_SCHEMS) $(BIN_DIR)/make_dependencies.py
-	@$(PYTHON) $(BIN_DIR)/make_dependencies.py $(VERILOG_DIR)/*.v $(ALL_SCHEMS) > $@
+Makefile.deps: $(ALL_SCHEMS) $(BIN_DIR)/make_schem_dependencies.py $(BIN_DIR)/make_asm_dependencies.sh
+	@$(PYTHON) $(BIN_DIR)/make_schem_dependencies.py $(VERILOG_DIR)/*.v $(ALL_SCHEMS) > $@
+	@$(BIN_DIR)/make_asm_dependencies.sh $(ASM_DIR) $(BUILD_DIR) >> $@
 -include Makefile.deps
 
 
@@ -197,7 +198,7 @@ $(WF_DIR)/%.vcd: $(BUILD_DIR)/test_%
 
 $(BUILD_DIR)/%.o: $(ASM_DIR)/%.asm
 	@echo "Asm     : $(*F)"
-	@$(ASM) $^ $@
+	@$(ASM) $< $@
 
 $(BUILD_DIR)/%.bin.test: $(ASM_DIR)/%.asm $(BUILD_DIR)/%.o
 	@echo "Test Bin: $(@F)"
