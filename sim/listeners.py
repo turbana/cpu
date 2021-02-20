@@ -1,3 +1,5 @@
+import sys
+
 PC = 8
 
 
@@ -16,6 +18,7 @@ class Tracer(object):
     def __init__(self, cpu, trace_file):
         self.cpu = cpu
         self.stream = trace_file
+        self.show(" ".join(sys.argv) + "\n")
 
     def show(self, data):
         self.stream.write(data)
@@ -30,7 +33,7 @@ class Tracer(object):
         self.show(line)
 
     def after_do_interrupt(self, irq):
-        self.show("int %02X\n" % irq)
+        self.show("int %02X clk=%d\n" % (irq, self.cpu.clock))
 
     def after_io(self, res, addr, val=None):
         if val is None:
