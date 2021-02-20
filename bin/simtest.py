@@ -54,16 +54,19 @@ def parse(stream):
 
 
 def build_command(exe, clocks, args):
+    trace_file = exe.replace(".o", ".trace.log")
     return """
     {sim} {exe} --no-debugger
     --test-clock {clocks}
     --stop-clock {stop}
+    --trace {trace}
     {args}
     """.format(
         sim=SIM,
         exe=exe,
         clocks=" ".join(map(str, clocks)),
         stop=max(clocks),
+        trace=trace_file,
         args=args
     ).replace("\n", "").strip()
 
@@ -87,13 +90,6 @@ def asserts(output, checks):
                         clock, key, value, result[key]))
         except KeyError:
             error("clock %s not found in output" % clock)
-
-
-def create_trace(exe, clocks, sim_args):
-    trace = exe.replace(".o", ".trace.log")
-    sim_args += " --trace " + trace
-    cmd = build_command(exe, clocks, sim_args)
-    do_proc(cmd)
 
 
 def do_proc(cmd):
@@ -128,8 +124,6 @@ def main(args):
         output = simulate(exe_filename, list(checks.keys()), sim_args)
         output, _ = parse(output)
         asserts(output, checks)
-        if errors[0] != 0:
-            create_trace(exe_filename, list(checks.keys()), sim_args)
     except (pp.ParseException, pp.ParseFatalException) as err:
         print(err.line)
         print(" " * (err.column - 1) + "^")
