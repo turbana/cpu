@@ -35,6 +35,9 @@ ALL_ASM_TESTS = $(addprefix $(BUILD_DIR)/,$(addsuffix .o.test,$(ALL_ASM)))
 ALL_INTEG_TESTS = $(addprefix $(BUILD_DIR)/,$(addsuffix .integ.test,$(ALL_ASM)))
 ALL_TESTS = $(ALL_BIN_TESTS) $(ALL_ASM_TESTS) $(ALL_SCHEM_TESTS) integtestall
 
+ASM_SOURCES = asm/asm.py asm/encoding.py asm/grammer.py asm/isa.py asm/macros.py asm/tokens.py
+SIM_SOURCES = sim/cpu.py sim/listeners.py
+
 
 .PHONY: clean help netlist testbench test testall protopcb doc wave renum renumall versions decode integtestall
 .PRECIOUS: $(BUILD_DIR)/%.v $(BUILD_DIR)/tb_%.v $(BUILD_DIR)/%.sch $(BUILD_DIR)/test_% $(WF_DIR)/%.vcd $(BUILD_DIR)/%.o $(BUILD_DIR)/%.replay
@@ -196,11 +199,11 @@ $(WF_DIR)/%.vcd: $(BUILD_DIR)/test_%
 # ASSEMBLER TESTS
 # ##############################################################################
 
-$(BUILD_DIR)/%.o: $(ASM_DIR)/%.asm
+$(BUILD_DIR)/%.o: $(ASM_DIR)/%.asm $(ASM_SOURCES)
 	@echo "Asm     : $(*F)"
 	@$(ASM) $< $@
 
-$(BUILD_DIR)/%.bin.test: $(ASM_DIR)/%.asm $(BUILD_DIR)/%.o
+$(BUILD_DIR)/%.bin.test: $(ASM_DIR)/%.asm $(BUILD_DIR)/%.o $(SIM_SOURCES)
 	@echo "Test Bin: $(@F)"
 	@cat $< | egrep -o '; [ 01]* \|' | tr -d ' ;|' > $@.good
 	@xxd -b -c 1 $(BUILD_DIR)/$*.o | cut -f2 -d' ' | sed 'N;s/\n//' > $@.check
@@ -208,9 +211,9 @@ $(BUILD_DIR)/%.bin.test: $(ASM_DIR)/%.asm $(BUILD_DIR)/%.o
 	@diff -q $@.good $@.check > /dev/null
 	@touch $@
 
-$(BUILD_DIR)/%.o.test: $(ASM_DIR)/%.asm $(BUILD_DIR)/%.o
+$(BUILD_DIR)/%.o.test: $(ASM_DIR)/%.asm $(BUILD_DIR)/%.o $(SIM_SOURCES) $(SIM_TEST)
 	@echo "Test Asm: $(*F)"
-	@$(SIM_TEST) $^
+	@$(SIM_TEST) $< $(BUILD_DIR)/$*.o
 	@touch $@
 
 $(BUILD_DIR)/%.replay: $(BUILD_DIR)/%.o
