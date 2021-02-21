@@ -33,7 +33,7 @@ class Tracer(object):
         self.show(line)
 
     def after_do_interrupt(self, irq):
-        self.show("int %02X clk=%d\n" % (irq, self.cpu.clock))
+        self.show("irq%d clk=%d\n" % (irq, self.cpu.clock))
 
     def after_io(self, res, addr, val=None):
         if val is None:
