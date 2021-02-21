@@ -124,6 +124,7 @@ module tim (_CLK);
    wire         R_M;
    wire         _RST;
    wire         S_S;
+   wire 		PIC_I;
 
 
    /* ****************************************************************** */
@@ -143,7 +144,8 @@ module tim (_CLK);
        .BUS_A	(BUS_A),
        .BUS_D	(BUS_D),
        .BUS_R	(BUS_R),
-       .BUS_W	(BUS_W)
+       .BUS_W	(BUS_W),
+       .PIC_I	(PIC_I)
    );
 
 
