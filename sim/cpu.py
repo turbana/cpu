@@ -288,6 +288,7 @@ def sex(cpu, tgt, src):
 @op
 def halt(cpu):
     cpu.halt = True
+    cpu.stalls = 0
 
 
 #
@@ -306,20 +307,22 @@ def send_listeners(fn):
 
 
 class CPU(object):
-    def __init__(self, real_clock):
+    def __init__(self, options):
         self.reg = [0] * REGISTER_COUNT
         self.mem = [None] * max(DSEG_SIZE, CSEG_SIZE)
         self.devices = []
         self.pic = None
         self.halt = False
-        self.real_clock = real_clock
-        self.clock = (4 if real_clock else 0) - 1
+        self.stop_on_halt = options.stop_on_halt
+        self.real_clock = options.real_clock
+        self.clock = (4 if self.real_clock else 0) - 1
         self.listeners = collections.defaultdict(list)
         self.mem_write_reg = None
         self.stalls = 0
         self._randomize = False
         self._loaded_segments = set()
         self._after = []
+        self._fetch_override = []
 
     def after(self, cycles, func):
         self._after.append([cycles, func])
@@ -370,7 +373,7 @@ class CPU(object):
     @send_listeners
     def run(self):
         self.reset()
-        while not self.halt:
+        while not (self.halt and self.stop_on_halt):
             self.cycle()
 
     @send_listeners
@@ -378,13 +381,14 @@ class CPU(object):
         self.reg[R_PC] = 0
         self.reg[R_FLAGS] = 0
         self._cycle_bubble = None
+        self._raise_interrupt = 0
 
     @send_listeners
     def cycle(self):
         self.clock += 1
         self.tick()
         tok = None
-        if (self.reg[R_FLAGS] & FLAGS_IE) and self.pic.int:
+        if self.should_interrupt():
             self.do_interrupt()
         elif self.stalls:
             self.stalls -= 1
@@ -427,6 +431,22 @@ class CPU(object):
         reg = str(tgt) if token.name in ("ldw", "ldiw") else None
         self.mem_write_reg = reg
         return bubble
+
+    def should_interrupt(self):
+        int_enabled = self.reg[R_FLAGS] & FLAGS_IE
+        int_raised = self.pic.int
+        int_raising = self._raise_interrupt != 0
+        int_raise_now = self.clock == self._raise_interrupt
+        if int_enabled and int_raised:
+            if int_raising:
+                if int_raise_now:
+                    print(self.clock, "int handle")
+                    self._raise_interrupt = 0
+                    return True
+            else:
+                self._raise_interrupt = self.clock + 2
+                print(self.clock, "int set")
+        return False
 
     @send_listeners
     def do_interrupt(self):
@@ -585,15 +605,14 @@ class Device(object):
 
 
 class TimerDevice(Device):
-    def __init__(self, period):
-        self.count = 0
-        self.period = period
+    def __init__(self, cpu, schedule):
+        self.schedule = schedule
+        self.cpu = cpu
         self.pic = None
 
     def tick(self):
-        self.count += 1
-        if self.count == self.period:
-            self.count = 0
+        if self.cpu.clock in self.schedule:
+            print(self.cpu.clock, "timer fire")
             self.pic.interrupt(self)
 
     def read(self, addr):
@@ -715,10 +734,10 @@ class ScreenDevice(Device):
         sys.stdout.write(chr(value & 0x00FF))
 
 
-def load_devices(cpu, keyboard=False):
+def load_devices(cpu, options):
     pic = PICDevice(cpu)
-    timer = TimerDevice(TIMER_PERIOD)
-    if keyboard:
+    timer = TimerDevice(cpu, options.int6)
+    if options.keyboard:
         kb = KeyboardDevice()
     else:
         kb = NullKeyboardDevice()
@@ -801,6 +820,8 @@ def load_args(args):
     add("exe", nargs="?", type=binfile, help="load executable into memory")
     add("--stop-clock", metavar="CLOCK", dest="stop_clock", type=int,
         help="stop execution upon reaching CLOCK")
+    add("--no-stop-on-halt", dest="stop_on_halt", action="store_false",
+        help="don't stop simulation on a HALT instruction")
     add("--no-randomize", dest="randomize", action="store_false",
         help="don't randomize all memory and registers before execution")
     add("--no-check-errors", dest="check_errors", action="store_false",
@@ -809,15 +830,15 @@ def load_args(args):
         help="report clock count from WB stage (includes bubbles)")
     # add("--start-at", metavar="ADDR", dest="start", type=addr,
     #     help="start executing at instruction memory ADDR")
-    add("--keyboard", dest="keyboard", action="store_true",
-        help="enable keyboard input (conflicts with debugger)")
     # add("--clock-speed", dest="clock_speed", metavar="HZ", type=int,
     #     help="run at HZ clock speed with realistic delay")
-    add("--save-replay", dest="replay", metavar="FILE",
-        help="save replay to file (used to generate tests)")
 
-    # group = parser.add_argument_group("load-options")
-    # add = group.add_argument
+    group = parser.add_argument_group("hardware-options")
+    add = group.add_argument
+    add("--keyboard", dest="keyboard", action="store_true",
+        help="enable keyboard input (conflicts with debugger)")
+    add("--raise-irq-6", metavar="CLOCK", dest="int6", type=int,
+        nargs="+", default=[], help="raise interrupt 6 on each CLOCK")
     # add("--load-rom", metavar="FILE", dest="rom", type=binfile,
     #     help="load FILE into ROM")
     # add("--load-serial-0", metavar="FILE", dest="uarta", type=binfile,
@@ -845,6 +866,8 @@ def load_args(args):
         nargs="+", default=[None], help="display test output at each CLOCK")
     add("--test-clock-rate", metavar="COUNT", dest="test_clock_rate", type=int,
         help="display test output every COUNT clocks")
+    add("--save-replay", dest="replay", metavar="FILE",
+        help="save replay to file (used to generate tests)")
     # TODO configure test output
 
     if not args:
@@ -856,7 +879,7 @@ def load_args(args):
 
 def main(args):
     opts = load_args(args)
-    cpu = CPU(opts.real_clock)
+    cpu = CPU(opts)
 
     if opts.debug and opts.keyboard:
         show("ERROR: cannot have both debugger and keyboard support\n")
@@ -903,7 +926,7 @@ def main(args):
 
     if opts.keyboard:
         term = save_term()
-    load_devices(cpu, opts.keyboard)
+    load_devices(cpu, opts)
     try:
         cpu.run()
     except KeyboardInterrupt:
