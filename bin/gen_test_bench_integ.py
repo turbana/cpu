@@ -64,6 +64,8 @@ def emit_test_bench(stream, all_checks):
     e("      // load 'bootloader' into ROM; 0x5800 = jmp $0($0)\n")
     e("      TIM.DEVICES.mem[23'h40E000] = 16'h5800;\n")
     e("      TIM.DEVICES.mem[23'h40E001] = 16'h5800;\n")
+    e("      TIM.DEVICES.mem[23'h40E002] = 16'h0000;\n")
+    e("      TIM.DEVICES.mem[23'h40E003] = 16'h0000;\n")
     e('      $readmemh("build/tim.bin", TIM.DEVICES.mem);\n')
     e("      _CLK = 0;\n")
     e("      _TB_ERRORS = 0;\n")
