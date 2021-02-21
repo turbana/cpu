@@ -56,7 +56,7 @@ def emit_test_bench(stream, all_checks):
         wires = "{ %s , %s }" % (wires_high, wires_low)
         e("  assign R%d = %s;\n" % (n, wires))
     e("\n")
-    e("  always #%s _CLK = ~_CLK;\n" % (CLOCK_TICK / 8))
+    e("  always #%s _CLK = ~_CLK;\n" % (CLOCK_TICK // 8))
     e("  always @ (posedge TIM.CLOCK.CLK0) _TB_CLOCK = _TB_CLOCK + 1;\n\n")
     e("  initial\n    begin\n")
     e('      $dumpfile("build/waveforms/tim.vcd");\n')
