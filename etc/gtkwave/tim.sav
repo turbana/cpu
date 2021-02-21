@@ -1,13 +1,13 @@
 [*]
-[*] GTKWave Analyzer v3.3.62 (w)1999-2014 BSI
-[*] Wed Aug  3 18:44:43 2016
+[*] GTKWave Analyzer v3.3.79 (w)1999-2017 BSI
+[*] Sun Feb 21 00:48:07 2021
 [*]
 [dumpfile] "/home/ian/src/cpu/build/waveforms/tim.vcd"
-[dumpfile_mtime] "Wed Aug  3 18:44:21 2016"
-[dumpfile_size] 364787
+[dumpfile_mtime] "Sun Feb 21 00:44:55 2021"
+[dumpfile_size] 5364878
 [savefile] "/home/ian/src/cpu/etc/gtkwave/tim.sav"
 [timestart] 0
-[size] 1920 1060
+[size] 1916 1076
 [pos] -1 -1
 *-20.000000 1500000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [treeopen] tb_tim.
@@ -18,27 +18,61 @@
 [sst_vpaned_height] 306
 @28
 tb_tim.TIM.CLK0
-@800200
+@420
++{Cycle} tb_tim._TB_CLOCK
+@c00200
 -CLOCKS
-@29
-tb_tim.TIM.CLK1
 @28
+tb_tim.TIM.CLK1
 tb_tim.TIM.CLK2
 tb_tim.TIM.CLK3
 tb_tim.TIM.CLOCK._RST
-@1000200
+@1401200
 -CLOCKS
 @800200
 -Test Bench
-@24
-+{Clock#} tb_tim._TB_CLOCK[31:0]
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{Test Register} tb_tim._TB_REGISTER[3:0]
 @22
 +{Test Value} tb_tim._TB_VALUE[15:0]
-@24
-+{Errors} tb_tim._TB_ERRORS[31:0]
+@c00420
++{Errors} tb_tim._TB_ERRORS
+@28
+(0)tb_tim._TB_ERRORS
+(1)tb_tim._TB_ERRORS
+(2)tb_tim._TB_ERRORS
+(3)tb_tim._TB_ERRORS
+(4)tb_tim._TB_ERRORS
+(5)tb_tim._TB_ERRORS
+(6)tb_tim._TB_ERRORS
+(7)tb_tim._TB_ERRORS
+(8)tb_tim._TB_ERRORS
+(9)tb_tim._TB_ERRORS
+(10)tb_tim._TB_ERRORS
+(11)tb_tim._TB_ERRORS
+(12)tb_tim._TB_ERRORS
+(13)tb_tim._TB_ERRORS
+(14)tb_tim._TB_ERRORS
+(15)tb_tim._TB_ERRORS
+(16)tb_tim._TB_ERRORS
+(17)tb_tim._TB_ERRORS
+(18)tb_tim._TB_ERRORS
+(19)tb_tim._TB_ERRORS
+(20)tb_tim._TB_ERRORS
+(21)tb_tim._TB_ERRORS
+(22)tb_tim._TB_ERRORS
+(23)tb_tim._TB_ERRORS
+(24)tb_tim._TB_ERRORS
+(25)tb_tim._TB_ERRORS
+(26)tb_tim._TB_ERRORS
+(27)tb_tim._TB_ERRORS
+(28)tb_tim._TB_ERRORS
+(29)tb_tim._TB_ERRORS
+(30)tb_tim._TB_ERRORS
+(31)tb_tim._TB_ERRORS
+@1401200
+-group_end
 @1000200
 -Test Bench
 @800200
@@ -270,11 +304,11 @@ tb_tim.TIM.DECODE_RF.U104.\19
 @22
 +{F_PC} tb_tim.TIM.F_PC[15:0]
 @4022
-^>1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../asm/disop.py
+^>1 /home/ian/src/cpu/bin/disop
 +{F_I} tb_tim.TIM.F_I[15:0]
 ^>0 disabled
 +{F_I} tb_tim.TIM.F_I[15:0]
-^>1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../asm/disop.py
+^>1 /home/ian/src/cpu/bin/disop
 +{FC_I} tb_tim.TIM.FC_I[15:0]
 @22
 +{FC_I} tb_tim.TIM.FC_I[15:0]
@@ -304,7 +338,7 @@ tb_tim.TIM.DECODE_RF.U104.\19
 @1401200
 -group_end
 @4022
-^>1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../asm/disop.py
+^>1 /home/ian/src/cpu/bin/disop
 +{FD_I} tb_tim.TIM.FD_I[15:0]
 @22
 +{FD_I} tb_tim.TIM.FD_I[15:0]
@@ -336,12 +370,12 @@ tb_tim.TIM.D_Mr
 tb_tim.TIM.D_Mt
 tb_tim.TIM.D_Mw
 @2022
-^2 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/aluop
+^2 /home/ian/src/cpu/etc/gtkwave/filters/aluop
 +{D_Op} tb_tim.TIM.D_Op[2:0]
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{D_RFa} tb_tim.TIM.D_RFa[3:0]
 @c02022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{D_RFb} tb_tim.TIM.D_RFb[3:0]
 @28
 (0)tb_tim.TIM.D_RFb[3:0]
@@ -351,13 +385,13 @@ tb_tim.TIM.D_Mw
 @1401200
 -group_end
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{D_Ra} tb_tim.TIM.D_Ra[3:0]
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{D_Rb} tb_tim.TIM.D_Rb[3:0]
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{D_Rc} tb_tim.TIM.D_Rc[3:0]
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{D_Rd} tb_tim.TIM.D_Rd[3:0]
 @28
 tb_tim.TIM.D_S
@@ -372,7 +406,7 @@ tb_tim.TIM.DC_J
 tb_tim.TIM.DC_Mr
 tb_tim.TIM.DC_Mw
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{DC_Rd} tb_tim.TIM.DC_Rd[3:0]
 @28
 tb_tim.TIM.DC_S
@@ -398,18 +432,18 @@ tb_tim.TIM.DE_Mr
 tb_tim.TIM.DE_Mt
 tb_tim.TIM.DE_Mw
 @2022
-^2 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/aluop
+^2 /home/ian/src/cpu/etc/gtkwave/filters/aluop
 +{DE_Op} tb_tim.TIM.DE_Op[2:0]
 @22
 +{DE_PC} tb_tim.TIM.DE_PC[15:0]
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{DE_Ra} tb_tim.TIM.DE_Ra[3:0]
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{DE_Rb} tb_tim.TIM.DE_Rb[3:0]
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{DE_Rc} tb_tim.TIM.DE_Rc[3:0]
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{DE_Rd} tb_tim.TIM.DE_Rd[3:0]
 @28
 tb_tim.TIM.DE_S
@@ -444,7 +478,7 @@ tb_tim.TIM.EC_Mr
 tb_tim.TIM.EC_Mt
 tb_tim.TIM.EC_Mw
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{EC_Rd} tb_tim.TIM.EC_Rd[3:0]
 @28
 tb_tim.TIM.EC_S
@@ -467,7 +501,7 @@ tb_tim.TIM.EM_Mw
 @22
 +{EM_PC} tb_tim.TIM.EM_PC[15:0]
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{EM_Rd} tb_tim.TIM.EM_Rd[3:0]
 @28
 tb_tim.TIM.EM_S
@@ -494,7 +528,7 @@ tb_tim.TIM.MC_Ir
 tb_tim.TIM.MC_Mr
 tb_tim.TIM.MC_Mw
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{MC_Rd} tb_tim.TIM.MC_Rd[3:0]
 @1401200
 -Memory Control
@@ -508,7 +542,7 @@ tb_tim.TIM.MW_IE
 @22
 +{MW_PC} tb_tim.TIM.MW_PC[15:0]
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{MW_Rd} tb_tim.TIM.MW_Rd[3:0]
 @28
 tb_tim.TIM.MW_T
@@ -521,7 +555,7 @@ tb_tim.TIM.MW_T
 @28
 tb_tim.TIM.I_I
 @2022
-^1 /tmp/../home/ian/src/cpu/etc/gtkwave/../../../../../../tmp/../home/ian/src/cpu/etc/gtkwave/filters/registers
+^1 /home/ian/src/cpu/etc/gtkwave/filters/registers
 +{I_Rd} tb_tim.TIM.I_Rd[3:0]
 @28
 tb_tim.TIM.I_T
