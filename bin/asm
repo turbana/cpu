@@ -1,2 +1,2 @@
 #!/bin/sh
-cd $(dirname $0)/.. && exec python3 -m asm.asm $*
+cd $(dirname $0)/.. && exec python3 -m python-asm.asm $*

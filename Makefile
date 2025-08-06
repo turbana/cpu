@@ -35,7 +35,7 @@ ALL_ASM_TESTS = $(addprefix $(BUILD_DIR)/,$(addsuffix .o.test,$(ALL_ASM)))
 ALL_INTEG_TESTS = $(addprefix $(BUILD_DIR)/,$(addsuffix .integ.test,$(ALL_ASM)))
 ALL_TESTS = $(ALL_BIN_TESTS) $(ALL_ASM_TESTS) $(ALL_SCHEM_TESTS) integtestall
 
-ASM_SOURCES = asm/asm.py asm/encoding.py asm/grammer.py asm/isa.py asm/macros.py asm/tokens.py
+ASM_SOURCES = python-asm/asm.py python-asm/encoding.py python-asm/grammer.py python-asm/isa.py python-asm/macros.py python-asm/tokens.py
 SIM_SOURCES = sim/cpu.py sim/listeners.py
 
 
