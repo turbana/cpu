@@ -5,8 +5,8 @@ import Text.Parsec.String (Parser)
 import Lexer
 
 
-main :: IO H.Counts
-main = runTestTT $ basicTests
+main :: IO ()
+main = H.runTestTTAndExit $ basicTests
 
 basicTests :: H.Test
 basicTests = H.TestList $ map (makeTest numLit) numLitTests
@@ -20,7 +20,20 @@ makeTest parser (src,expected) = H.TestLabel src $ H.TestCase $ do
 
 numLitTests :: [(String, Int)]
 numLitTests =
-  [("0b10", 2)
+  [("0b0", 0)
+  ,("0o0", 0)
+  ,("0d0", 0)
+  ,("0x0", 0)
+  ,("0b1", 1)
+  ,("0o1", 1)
+  ,("0d1", 1)
+  ,("0x1", 1)
+  ,("0b10", 2)
   ,("0o10", 8)
   ,("0d10", 10)
-  ,("0x10", 16)]
+  ,("0x10", 16)
+  ,("0b1010101010", 682)
+  ,("0o7654321076", 1051828798)
+  ,("0d9876543210", 9876543210)
+  ,("0xfedcba9876", 1094624909430)
+  ]
