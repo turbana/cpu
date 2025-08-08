@@ -34,13 +34,15 @@ literal s = lexeme $ string s
   
 
 numLit :: Parser Int
-numLit = choice [numBin, numOct, numDec, numHex] <?> "number"
+numLit = choice (map gen config) <?> "number"
   where
-    numBin = numParser readBin (literal "0b") (many1 $ oneOf "01")
-    numOct = numParser readOct (literal "0o") (many1 $ oneOf "01234567")
-    numDec = numParser readDec (optional $ literal "0d") (many1 $ oneOf "0123456789")
-    numHex = numParser readHex (literal "0x") (many1 $ oneOf "0123456789abcdef")
-    numParser reader prefix suffix = toint <$> parseNum
+    gen (reader,prefix,digits) = readNum <$> parseNum
       where
+        readNum = fst . head . reader
         parseNum = lexeme $ try prefix *> suffix
-        toint = fst . head . reader
+        suffix = many1 $ oneOf digits
+    config =
+      [(readBin, string "0b", "01")
+      ,(readOct, string "0o", "01234567")
+      ,(readDec, (option "" $ string "0d"), "0123456789")
+      ,(readHex, string "0x", "0123456789abcdef")]
