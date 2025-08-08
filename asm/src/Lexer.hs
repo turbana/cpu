@@ -37,7 +37,7 @@ numLit :: Parser Int
 numLit = choice [numBin, numOct, numDec, numHex] <?> "number"
   where
     numBin = numParser readBin (literal "0b") (many1 $ oneOf "01")
-    numOct = numParser readOct (literal "0o") (many1 $ oneOf "0123456")
+    numOct = numParser readOct (literal "0o") (many1 $ oneOf "01234567")
     numDec = numParser readDec (literal "0d") (many1 $ oneOf "0123456789")
     numHex = numParser readHex (literal "0x") (many1 $ oneOf "0123456789abcdef")
     numParser reader prefix suffix = toint <$> parseNum
