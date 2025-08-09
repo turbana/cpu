@@ -6,7 +6,7 @@ module Lexer
   ) where
 
 import Control.Monad (void)
-import Data.Char (ord, toLower, toUpper)
+import Data.Char (ord)
 import Numeric (readBin, readOct, readDec, readHex)
 import Text.Parsec
 import Text.Parsec.String (Parser)
@@ -18,14 +18,16 @@ whitespace :: Parser ()
 whitespace = void $ many $ oneOf " \t\n"
 
 symbol :: Char -> Parser ()
-symbol c = lexeme $ symbol' c
-symbol' :: Char -> Parser ()
-symbol' c = void $ char c
+symbol = void . char
+
+symbol' :: Char -> Parser Char
+symbol' = lexeme . char
 
 literal :: String -> Parser ()
-literal s = lexeme $ literal' s
-literal' :: String -> Parser ()
-literal' s = void $ string' s
+literal = void . string'
+
+literal' :: String -> Parser String
+literal' = lexeme . string
 
 -- tokens:
              -- reg
@@ -41,35 +43,41 @@ literal' s = void $ string' s
   
 
 numLit :: Parser Int
-numLit = choice (map gen config) <?> "number"
+numLit = choice choices <?> "number"
   where
-    gen (reader,prefix,digits) = readNum <$> parseNum
-      where
-        readNum = fst . head . reader
-        parseNum = lexeme $ prefix *> suffix
-        suffix = many1 $ oneOf digits
-    config =
-      [(readBin, prefix 'b', "01")
-      ,(readOct, prefix 'o', "01234567")
-      ,(readHex, prefix 'x', "0123456789abcdefABCDEF")
+    choices =
+      [unreadS . readBin <$> withPrefixS' ["0b", "0B"] "01"
+      ,unreadS . readOct <$> withPrefixS' ["0o", "0O"] "01234567"
+      ,unreadS . readHex <$> withPrefixS' ["0x", "0X"] "0123456789abcdefABCDEF"
       -- decimal has an optional prefix, so it needs to be last
-      ,(readDec, (optional $ prefix 'd'), "0123456789")]
-      where
-        prefix c = try $ symbol' '0' *> (symbol' low <|> symbol' up)
-          where
-            low = toLower c
-            up = toUpper c
+      ,unreadS . readDec <$> withPrefixS' ["0d", "0D", ""] "0123456789"]
+    unreadS [(x,"")] = x
+    unreadS _ = error "failed to parse number"
+
 
 regLit :: Parser Int
-regLit = (readNumChar <$> register) <?> "register"
-  where
-    register = lexeme $ symbol' '$' *> oneOf "01234567"
+regLit = (readNumChar <$> withPrefixS "$" "01234567") <?> "register"
+
 
 cregLit :: Parser Int
-cregLit = (readNumChar <$> register) <?> "control register"
+cregLit = (readNumChar <$> withPrefixS "$cr" "01234") <?> "control register"
+
+
+readNumChar :: String -> Int
+readNumChar (c:[]) = readNumChar' c
+readNumChar _ = error "must call readNumChar with a String of length 1"
+
+readNumChar' :: Char -> Int
+readNumChar' = (subtract $ ord '0') . ord
+
+
+withPrefix :: Parser () -> Parser String -> Parser String
+withPrefix prefix suffix = lexeme $ prefix *> suffix
+
+withPrefixS :: String -> String -> Parser String
+withPrefixS prefix possible = withPrefix (literal prefix) (many1 $ oneOf possible)
+
+withPrefixS' :: [String] -> String -> Parser String
+withPrefixS' prefixes possible = withPrefix allP (many1 $ oneOf possible)
   where
-    register = lexeme $ literal' "$cr" *> oneOf "0123"
-
-
-readNumChar :: Char -> Int
-readNumChar = (subtract $ ord '0') . ord
+    allP = foldr (<|>) parserZero $ map literal prefixes
