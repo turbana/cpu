@@ -3,6 +3,9 @@ module Lexer
   , numLit
   , regLit
   , cregLit
+  , labelName
+  , labelDef
+  , labelWithDir
   ) where
 
 import Control.Monad (void)
@@ -61,6 +64,18 @@ regLit = (readNumChar <$> withPrefixS "$" "01234567") <?> "register"
 
 cregLit :: Parser Int
 cregLit = (readNumChar <$> withPrefixS "$cr" "01234") <?> "control register"
+
+
+labelName :: Parser String
+labelName = many1 (alphaNum <|> oneOf "_@") <?> "label"
+
+
+labelDef :: Parser String
+labelDef = (labelName <* colon) <?> "label definition"
+
+
+labelWithDir :: Parser (Int, Char)
+labelWithDir = ((,) <$> numLit <*> oneOf "fb") <?> "label with direction"
 
 
 readNumChar :: String -> Int
