@@ -2,6 +2,7 @@ module Lexer
   ( whitespace
   , numLit
   , regLit
+  , cregLit
   ) where
 
 import Control.Monad (void)
@@ -60,7 +61,15 @@ numLit = choice (map gen config) <?> "number"
             up = toUpper c
 
 regLit :: Parser Int
-regLit = (read <$> register) <?> "register"
+regLit = (readNumChar <$> register) <?> "register"
   where
     register = lexeme $ symbol' '$' *> oneOf "01234567"
-    read = (subtract $ ord '0') . ord
+
+cregLit :: Parser Int
+cregLit = (readNumChar <$> register) <?> "control register"
+  where
+    register = lexeme $ literal' "$cr" *> oneOf "0123"
+
+
+readNumChar :: Char -> Int
+readNumChar = (subtract $ ord '0') . ord

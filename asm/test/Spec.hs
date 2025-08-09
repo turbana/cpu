@@ -12,6 +12,7 @@ basicTests :: H.Test
 basicTests = H.TestList $
              map (makeTest numLit) numLitTests
              ++ map (makeTest regLit) regLitTests
+             ++ map (makeTest cregLit) cregLitTests
 
 makeTest :: (Eq a, Show a) => Parser a -> (String,a) -> H.Test
 makeTest parser (src,expected) = H.TestLabel src $ H.TestCase $ do
@@ -56,3 +57,10 @@ regLitTests =
   ,("$5", 5)
   ,("$6", 6)
   ,("$7", 7)]
+
+cregLitTests :: [(String, Int)]
+cregLitTests =
+  [("$cr0", 0)
+  ,("$cr1", 1)
+  ,("$cr2", 2)
+  ,("$cr3", 3)]
