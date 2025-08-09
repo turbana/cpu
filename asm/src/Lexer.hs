@@ -68,7 +68,7 @@ readNumChar (c:[]) = readNumChar' c
 readNumChar _ = error "must call readNumChar with a String of length 1"
 
 readNumChar' :: Char -> Int
-readNumChar' = (subtract $ ord '0') . ord
+readNumChar' c = ord c - ord '0'
 
 
 withPrefix :: Parser a -> Parser String -> Parser String
