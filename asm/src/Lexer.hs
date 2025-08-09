@@ -71,7 +71,7 @@ readNumChar' :: Char -> Int
 readNumChar' = (subtract $ ord '0') . ord
 
 
-withPrefix :: Parser () -> Parser String -> Parser String
+withPrefix :: Parser a -> Parser String -> Parser String
 withPrefix prefix suffix = lexeme $ prefix *> suffix
 
 withPrefixS :: String -> String -> Parser String
