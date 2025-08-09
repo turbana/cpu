@@ -4,6 +4,7 @@ module Lexer
   ) where
 
 import Control.Monad (void)
+import Data.Char (toLower, toUpper)
 import Numeric (readBin, readOct, readDec, readHex)
 import Text.Parsec
 import Text.Parsec.String (Parser)
@@ -14,11 +15,15 @@ lexeme p = p <* whitespace
 whitespace :: Parser ()
 whitespace = void $ many $ oneOf " \t\n"
 
-symbol :: Char -> Parser Char
-symbol c = lexeme $ char c
+symbol :: Char -> Parser ()
+symbol c = lexeme $ symbol' c
+symbol' :: Char -> Parser ()
+symbol' c = void $ char c
 
-literal :: String -> Parser String
-literal s = lexeme $ string s
+literal :: String -> Parser ()
+literal s = lexeme $ literal' s
+literal' :: String -> Parser ()
+literal' s = void $ string' s
 
 -- tokens:
              -- reg
@@ -39,10 +44,16 @@ numLit = choice (map gen config) <?> "number"
     gen (reader,prefix,digits) = readNum <$> parseNum
       where
         readNum = fst . head . reader
-        parseNum = lexeme $ try prefix *> suffix
+        parseNum = lexeme $ prefix *> suffix
         suffix = many1 $ oneOf digits
     config =
-      [(readBin, string "0b", "01")
-      ,(readOct, string "0o", "01234567")
-      ,(readDec, (option "" $ string "0d"), "0123456789")
-      ,(readHex, string "0x", "0123456789abcdef")]
+      [(readBin, prefix 'b', "01")
+      ,(readOct, prefix 'o', "01234567")
+      ,(readHex, prefix 'x', "0123456789abcdefABCDEF")
+      -- decimal has an optional prefix, so it needs to be last
+      ,(readDec, (optional $ prefix 'd'), "0123456789")]
+      where
+        prefix c = try $ symbol' '0' *> (symbol' low <|> symbol' up)
+          where
+            low = toLower c
+            up = toUpper c
