@@ -1,11 +1,20 @@
 module Lexer
   ( whitespace
+  , symbol
+  , symbol'
+  , literal
+  , literal'
   , numLit
   , regLit
   , cregLit
   , labelName
   , labelDef
   , labelWithDir
+  , comment
+  , comma
+  , colon
+  , lparen
+  , rparen
   ) where
 
 import Control.Monad (void)
@@ -43,7 +52,23 @@ literal' = lexeme . string
              -- label
              -- label ref
              -- macro
-  
+
+-- characters
+comment :: Parser Char
+comment = symbol' ';' <?> "comment"
+
+comma :: Parser Char
+comma = symbol' ',' <?> "comma"
+
+colon :: Parser Char
+colon = symbol' ':' <?> "colon"
+
+lparen :: Parser Char
+lparen = symbol' '(' <?> "lparen"
+
+rparen :: Parser Char
+rparen = symbol' ')' <?> "rparen"
+
 
 numLit :: Parser Int
 numLit = choice choices <?> "number"
