@@ -1,10 +1,11 @@
 module Lexer
   ( whitespace
   , numLit
+  , regLit
   ) where
 
 import Control.Monad (void)
-import Data.Char (toLower, toUpper)
+import Data.Char (ord, toLower, toUpper)
 import Numeric (readBin, readOct, readDec, readHex)
 import Text.Parsec
 import Text.Parsec.String (Parser)
@@ -57,3 +58,9 @@ numLit = choice (map gen config) <?> "number"
           where
             low = toLower c
             up = toUpper c
+
+regLit :: Parser Int
+regLit = (read <$> register) <?> "register"
+  where
+    register = lexeme $ symbol' '$' *> oneOf "01234567"
+    read = (subtract $ ord '0') . ord

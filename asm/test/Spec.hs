@@ -9,7 +9,9 @@ main :: IO ()
 main = H.runTestTTAndExit $ basicTests
 
 basicTests :: H.Test
-basicTests = H.TestList $ map (makeTest numLit) numLitTests
+basicTests = H.TestList $
+             map (makeTest numLit) numLitTests
+             ++ map (makeTest regLit) regLitTests
 
 makeTest :: (Eq a, Show a) => Parser a -> (String,a) -> H.Test
 makeTest parser (src,expected) = H.TestLabel src $ H.TestCase $ do
@@ -43,3 +45,14 @@ numLitTests =
   ,("42", 42)
   ,("0XDeaDBeeF", 0xdeadbeef)
   ]
+
+regLitTests :: [(String, Int)]
+regLitTests =
+  [("$0", 0)
+  ,("$1", 1)
+  ,("$2", 2)
+  ,("$3", 3)
+  ,("$4", 4)
+  ,("$5", 5)
+  ,("$6", 6)
+  ,("$7", 7)]
