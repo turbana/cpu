@@ -4,15 +4,17 @@ module Tokens
   , Token (..)
   ) where
 
+
 data LabelRef = LabelName String
-              | LabelWithDir Int Char
+              | LabelForward String
+              | LabelBackward String
               deriving (Show)
 
 data LabelDef = LabelDef String
               deriving (Show)
 
-data Token = TLabel LabelDef
-           | TMacro
-           | TInst
-           | TTest LabelRef
+data Token = Label LabelDef
+           | Macro
+           | Inst
+           | Test LabelRef
            deriving (Show)

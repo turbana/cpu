@@ -18,14 +18,18 @@ p_LabelName = LabelName <$> labelName
 p_LabelWithDir :: Parser LabelRef
 p_LabelWithDir = go <$> labelWithDir
   where
-    go (l, d) = LabelWithDir l d
+    go (l, 'f') = LabelForward l
+    go (l, 'F') = LabelForward l
+    go (l, 'b') = LabelBackward l
+    go (l, 'B') = LabelBackward l
+    go _ = error "invalid label with direction"
 
 p_line :: Parser [Token]
 p_line = many1 (try label <|> test' <|> test) <* eol
   where
-    label = TLabel <$> p_LabelDef
-    test = TTest <$> p_LabelName
-    test' = TTest <$> p_LabelWithDir
+    label = Label <$> p_LabelDef
+    test = Test <$> p_LabelName
+    test' = Test <$> p_LabelWithDir
   
 
 mainParser :: Parser [Token]
@@ -33,4 +37,4 @@ mainParser = whitespace *> (concat <$> many1 p_line) <* eof
 
 
 parseFile :: String -> String -> Either ParseError [Token]
-parseFile name contents = parse mainParser name contents
+parseFile = parse mainParser

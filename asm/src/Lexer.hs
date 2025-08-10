@@ -102,8 +102,8 @@ labelDef :: Parser String
 labelDef = (labelName <* colon) <?> "label definition"
 
 
-labelWithDir :: Parser (Int, Char)
-labelWithDir = ((,) <$> numLit <*> oneOf "fb") <?> "label with direction"
+labelWithDir :: Parser (String, Char)
+labelWithDir = ((,) <$> show <$> numLit <*> oneOf "fb") <?> "label with direction"
 
 
 readNumChar :: String -> Int
