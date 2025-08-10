@@ -2,11 +2,15 @@ module Main (main) where
 
 import System.Environment (getArgs)
 
-import Parser
+import Parser (parseFile)
 
 main :: IO ()
 main = do
   args <- getArgs
   case args of
-    [file] -> parseFile file
+    [file] -> do
+      contents <- readFile file
+      case parseFile file contents of
+        Left e -> print e
+        Right toks -> mapM_ print toks
     _ -> error "pass filename to parse"

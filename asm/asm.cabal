@@ -27,6 +27,7 @@ library
   exposed-modules:
       Lexer
       Parser
+      Tokens
   other-modules:
       Paths_asm
   autogen-modules:

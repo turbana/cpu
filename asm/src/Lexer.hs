@@ -15,6 +15,7 @@ module Lexer
   , colon
   , lparen
   , rparen
+  , eol
   ) where
 
 import Control.Monad (void)
@@ -69,6 +70,8 @@ lparen = symbol' '(' <?> "lparen"
 rparen :: Parser Char
 rparen = symbol' ')' <?> "rparen"
 
+eol :: Parser ()
+eol = (symbol '\n' <|> eof) <?> "end of line"
 
 numLit :: Parser Int
 numLit = choice choices <?> "number"
